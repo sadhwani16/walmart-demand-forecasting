@@ -1,0 +1,10 @@
+# Verified against the versions this project was developed and run on.
+pandas>=2.0
+numpy>=1.24
+matplotlib>=3.7
+statsmodels>=0.14
+prophet>=1.1          # pulls in cmdstanpy; used in notebooks/03
+jupyter
+nbformat
+nbconvert
+ipykernel

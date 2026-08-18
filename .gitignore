@@ -1,0 +1,59 @@
+# --- Local editor / tooling settings (machine-specific) ---
+.vscode/
+.idea/
+.claude/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# --- OS cruft ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --------------------------------------------------------------------------
+# Large GENERATED artefacts.
+#
+# Every file below is reproducible from the code in this repo (see README
+# "Reproducing"), and each exceeds GitHub's 50 MB warning threshold. They are
+# excluded to keep the clone small; the small, useful artefacts next to them
+# (model card, scoreboard, Prophet model) ARE committed.
+#
+# Named individually rather than globbed, so the small files in the same
+# directories are not swept up by accident.
+# --------------------------------------------------------------------------
+
+# 53 MB — rebuild with:  python -m src.data_prep
+data/processed/weekly_sales_clean.csv
+
+# 57 MB — rebuild by running notebooks/03_classical_models.ipynb
+outputs/models/sarima_company.pkl
+
+# 52 MB each — rebuild by running notebooks/04 and 05 respectively
+outputs/models/xgb_store_dept.json
+outputs/models/winner_xgboost_store_dept.json
+
+# Deliberately KEPT (small and worth reading without running anything):
+#   data/processed/weekly_sales_company.csv    24 KB  — the modelled series
+#   data/processed/weekly_sales_store.csv     831 KB
+#   outputs/models/prophet_company.json        32 KB  — the companion model
+#   outputs/models/winner_model_card.json     3.5 KB  — hyperparams, metrics, limits
+#   outputs/model_results.csv                 1.4 KB  — the full scoreboard
+#   outputs/figures/*.png                      ~1 MB  — all 14 figures
+
+# --------------------------------------------------------------------------
+# Raw Kaggle data (18 MB) is currently COMMITTED so the repo runs out of the
+# box. If you would rather not redistribute competition data, uncomment the
+# next line and rely on the README's download instructions instead.
+# --------------------------------------------------------------------------
+# data/raw/
