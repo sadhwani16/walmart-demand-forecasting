@@ -1,0 +1,93 @@
+{
+  "model": "XGBoost regressor",
+  "role": "primary production forecaster, store-department weekly sales",
+  "selected_in": "notebooks/05_model_comparison.ipynb",
+  "trained_on": {
+    "rows": 412792,
+    "date_range": [
+      "2010-02-12",
+      "2012-10-26"
+    ],
+    "series": 3239,
+    "note": "refitted on ALL data including the test window, after model selection"
+  },
+  "hyperparameters": {
+    "n_estimators": 800,
+    "max_depth": 10,
+    "learning_rate": 0.05,
+    "tree_method": "hist",
+    "random_state": 42,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8
+  },
+  "features": [
+    "sales_lag_1",
+    "sales_lag_2",
+    "sales_lag_4",
+    "sales_lag_8",
+    "sales_lag_52",
+    "roll_mean_4",
+    "roll_std_4",
+    "roll_mean_8",
+    "roll_std_8",
+    "roll_ratio_4_8",
+    "lag_1_vs_roll_4",
+    "WeekOfYear",
+    "Month",
+    "IsHoliday",
+    "Is_Peak_Season",
+    "Size",
+    "Type_code",
+    "CPI",
+    "Unemployment",
+    "Fuel_Price",
+    "Temperature",
+    "MarkDown1",
+    "MarkDown2",
+    "MarkDown3",
+    "MarkDown4",
+    "MarkDown5",
+    "MarkDown_Total",
+    "MarkDown_Reported",
+    "Store",
+    "Dept"
+  ],
+  "preprocessing": {
+    "panel_reindex": "series reindexed onto the complete weekly grid before lagging",
+    "missing_values": "NaN replaced by sentinel -9.99e8 (tree-safe)",
+    "rolling_windows": "shift(1) applied before rolling, so week t is never in its own feature"
+  },
+  "held_out_performance": {
+    "test_window": [
+      "2012-08-10",
+      "2012-10-26"
+    ],
+    "store_dept_MAE": 1221.375252288305,
+    "store_dept_RMSE": 2612.7411296531463,
+    "company_MAE_when_summed": 731481.7241666658
+  },
+  "walk_forward_performance": {
+    "source": "notebook 04 section 6, 5 expanding-window folds",
+    "XGBoost": {
+      "MAE_mean": 1582,
+      "RMSE_mean": 4389,
+      "WMAE_mean": 1756
+    },
+    "seasonal_naive": {
+      "MAE_mean": 1898,
+      "RMSE_mean": 4045,
+      "WMAE_mean": 1940
+    },
+    "verdict": "beats baseline on MAE (+16.6%) and WMAE (+9.5%) but LOSES on RMSE (-8.5%); wins 4 of 5 folds on MAE, loses the December fold"
+  },
+  "known_limitations": [
+    "ACROSS-FOLD RMSE IS WORSE THAN SEASONAL NAIVE (4389 vs 4045). The model has a heavier error tail: on the 83-week fold its RMSE roughly doubles while MAE stays flat, i.e. a few very large misses rather than uniformly worse forecasts.",
+    "LOSES THE DECEMBER FOLD to seasonal naive (MAE 2267 vs 2105) -- the most commercially important window. Do not assume the annual average holds at the peak.",
+    "REQUIRED GUARDRAIL: fall back to or blend with seasonal-naive for series with under 52 weeks of history, where sales_lag_52 is unavailable and tail risk concentrates.",
+    "Random Forest is statistically indistinguishable (better on the final fold and on 52.6% of individual series); XGBoost was chosen on across-fold MAE/WMAE plus retrain cost and model size, not a decisive accuracy gap.",
+    "test window (Aug-Oct) contains no Thanksgiving or December peak; notebook 02 measured that this window flatters models by ~40% vs a five-fold mean",
+    "markdown features only reported from 2011-11-11 and confounded with the holiday calendar",
+    "MAPE is unreliable at this grain; use MAE / RMSE / WMAE"
+  ],
+  "companion_model": "Prophet (outputs/models/prophet_company.json) retained for company-level planning, stakeholder-facing decomposition, and new-holiday handling; it has the best company-level RMSE ($770,012) of any model built"
+}
